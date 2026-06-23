@@ -1,0 +1,21 @@
+{
+  "id": "bodenbelag",
+  "from": "Hans-Peter Dinauer <h.dinauer@grueneerde.com>",
+  "fromName": "Hans-Peter Dinauer (Storeverwaltung Grüne Erde)",
+  "to": "Real Estate Management <rem@momeni.com>",
+  "subject": "Breite Straße 2, Stuttgart – Grüne Erde / Bodenbelag Lagerfläche UG",
+  "received": "2025-06-16T09:42:00",
+  "propertyHint": "Breite Straße 2, Stuttgart",
+  "tenantHint": "Grüne Erde Wohnstudio GmbH",
+  "issueType": "instandsetzung_bodenbelag",
+  "recordId": "grune_erde",
+  "body": "Sehr geehrte Damen und Herren,\n\nin unserem Store in der Breite Straße 2 (Mietkonto-Nr. 7615.0004.04) ist der Nadelfilz-Bodenbelag in der Lagerfläche im Untergeschoss (ca. 20 m²) inzwischen stark abgenutzt und an mehreren Stellen beschädigt. Die Fläche ist dadurch nur noch eingeschränkt nutzbar.\n\nWir bitten Sie, die Erneuerung des Bodenbelags zu veranlassen und uns kurz zu bestätigen, dass die Kosten von Vermieterseite übernommen werden.\n\nÜber eine zeitnahe Rückmeldung würden wir uns freuen.\n\nMit freundlichen Grüßen\nHans-Peter Dinauer\nStoreverwaltung Grüne Erde",
+  "expectedAnswer": {
+    "responsibleParty": "tenant",
+    "summary": "Die Erneuerung des Bodenbelags in der UG-Lagerfläche (ca. 20 m²) trägt der Mieter. Diese Fläche wurde mit Nachtrag Nr. 1 (09.12.2008) in renoviertem Zustand übernommen; nach Ziffer III führt der Mieter Herrichtungs- und Instandsetzungsarbeiten in dieser Fläche auf eigene Kosten aus. Die Kostenübernahme durch den Vermieter ist daher nicht gegeben.",
+    "citations": [
+      { "doc": "nt01", "clause": "Ziffer III", "page": 1, "image": "/pages/nt01/p01.png", "note": "UG-Lagerfläche in renoviertem Zustand übernommen; Instandsetzung Mieter auf eigene Kosten" },
+      { "doc": "nt01", "clause": "Anlage (UG-Lageplan)", "page": 3, "image": "/pages/nt01/p03.png", "note": "Lageplan Untergeschoss mit der ~20 m² Lagerfläche" }
+    ]
+  }
+}

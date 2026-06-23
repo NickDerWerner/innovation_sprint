@@ -1,0 +1,133 @@
+{
+  "id": "grune_erde",
+  "tenant": {
+    "name": "Grüne Erde Wohnstudio GmbH",
+    "rep": "Andreas Lechner (Geschäftsführer)",
+    "guarantor": "Grüne Erde GmbH, Scharnstein/Österreich (Bürge)"
+  },
+  "landlord": {
+    "current": "IntReal International Real Estate KVG mbH — für den Fonds MOMENI Prime Opportunities",
+    "history": [
+      "Hallesche KV (vertr. Alte Leipziger) — Mietvertrag 2003",
+      "Alte Leipziger Lebensversicherung a.G. (für Hallesche) — ab NT01",
+      "PURetail Stuttgart Hirschstraße GmbH — ab NT02/NT03",
+      "IntReal / MOMENI — ab NT04"
+    ],
+    "source": { "doc": "nt05", "clause": "Rubrum", "page": 1, "image": "/pages/nt05/p01.png" }
+  },
+  "property": {
+    "address": "Breite Straße 2 / Hirschstraße, 70173 Stuttgart",
+    "unit": "Laden 3",
+    "areas": "EG ca. 212,60 m² + UG ca. 395,21 m² (zzgl. ca. 20 m² Lager)",
+    "source": { "doc": "nt04", "clause": "§1.1", "page": 2, "image": "/pages/nt04/p02.png" }
+  },
+  "baseLeaseDate": "2003-09-04",
+  "headline": "Gewerbemietvertrag Grüne Erde — feste Laufzeit bis 30.06.2028, 5-Jahres-Option offen.",
+  "nextActionableDate": {
+    "date": "2027-06-30",
+    "kind": "option_deadline",
+    "label": "Verlängerungsoption (5 Jahre) ausüben",
+    "explanation": "Feste Laufzeit endet 30.06.2028. Die einmalige Option auf Verlängerung um 5 Jahre muss schriftlich 12 Monate vorher ausgeübt werden — Frist 30.06.2027.",
+    "source": { "doc": "nt02", "clause": "§2.2", "page": 3, "image": "/pages/nt02/p03.png" }
+  },
+  "terms": [
+    {
+      "key": "term",
+      "label": "Mietzeit / Term",
+      "value": "Feste Laufzeit bis 30.06.2028.",
+      "detail": "Einmalige Option auf Verlängerung um 5 Jahre (Ausübung schriftlich 12 Monate vor Ablauf). Danach stillschweigende Verlängerung um je 12 Monate, Kündigungsfrist 11 Monate.",
+      "source": { "doc": "nt02", "clause": "§2.1–2.3", "page": 3, "image": "/pages/nt02/p03.png" },
+      "supersedes": "MV: ursprüngliche Laufzeit 01.06.2004–30.06.2009 (verlängert durch NT02)."
+    },
+    {
+      "key": "rent",
+      "label": "Miete / Rent",
+      "value": "Aktuelle Nettokaltmiete: 17.800,00 €/Monat (Staffel-Endstufe ab 01.08.2021).",
+      "detail": "Staffelmiete: 13.800 € (2016) → 14.600 → 15.400 → 16.200 → 17.000 → 17.800 € (ab 01.08.2021). Zzgl. Nebenkostenvorauszahlung 2.400,85 €/Monat (NT04 §2.3) und 19 % USt.",
+      "source": { "doc": "nt02", "clause": "§3.1", "page": 3, "image": "/pages/nt02/p03.png" },
+      "supersedes": "MV §3.1: Grundmiete 9.500 € + BK 1.175 € + Heizung 705 € = 11.380 € + 16 % USt = 13.200,80 €."
+    },
+    {
+      "key": "betriebskosten",
+      "label": "Betriebskosten / Service charges",
+      "value": "Maßgeblicher Katalog: NT04, gültig ab 01.01.2020.",
+      "detail": "Nebenkostenvorauszahlung 2.400,85 €/Monat (607,81 m² × 3,95 €/m², NT04 §2.3).",
+      "source": { "doc": "nt04", "clause": "§2.6–2.7", "page": 5, "image": "/pages/nt04/p05.png" },
+      "excluded": [
+        "Instandhaltung/Instandsetzung von Dach, Fach, Außenwänden & Konstruktion",
+        "Verwaltungs-/Managementkosten",
+        "Betriebs-Aufzugskosten (im MV bei Unterzeichnung gestrichen)",
+        "Antennen-/Breitbandkabelkosten (im MV bei Unterzeichnung gestrichen)"
+      ],
+      "struck": [
+        {
+          "label": "Aufzug-Betriebskosten (Personen- und Lastenaufzug) — bei Unterzeichnung gestrichen",
+          "source": { "doc": "mv", "clause": "§3.2", "page": 3, "image": "/pages/mv/p03.png", "note": "Handschriftlich durchgestrichen, Paraphe + Datum 12.06.03 / 17.06.03." }
+        },
+        {
+          "label": "Gemeinschaftsantenne / Breitbandkabel-Betriebskosten — bei Unterzeichnung gestrichen",
+          "source": { "doc": "mv", "clause": "§3.2", "page": 3, "image": "/pages/mv/p03.png", "note": "Handschriftlich durchgestrichen, Paraphe + Datum 12.06.03 / 17.06.03." }
+        }
+      ]
+    },
+    {
+      "key": "responsibilities",
+      "label": "Instandhaltung / Repair responsibility",
+      "value": "Ab 01.01.2020 nach NT04 §3 (ersetzt MV §§7.2–7.4, 7.6).",
+      "source": { "doc": "nt04", "clause": "§3.5–3.7", "page": 8, "image": "/pages/nt04/p08.png" },
+      "responsibilities": [
+        { "topic": "Innen-Instandhaltung/-setzung & Schönheitsreparaturen", "party": "tenant", "source": { "doc": "nt04", "clause": "§3.5", "page": 8, "image": "/pages/nt04/p08.png" } },
+        { "topic": "Allgemein-/Gemeinschaftsflächen", "party": "landlord", "source": { "doc": "nt04", "clause": "§3.6", "page": 8, "image": "/pages/nt04/p08.png" } },
+        { "topic": "Dach & Fach, Fassade, Konstruktion", "party": "landlord", "source": { "doc": "nt04", "clause": "§3.7", "page": 8, "image": "/pages/nt04/p08.png" } },
+        { "topic": "Aufzug-Betriebskosten (Betriebskosten, nicht Reparatur)", "party": "landlord", "source": { "doc": "mv", "clause": "§3.2", "page": 3, "image": "/pages/mv/p03.png", "note": "im MV gestrichen → nicht Mieter" } },
+        { "topic": "UG-Lagerfläche (~20 m²): Herrichtung/Instandsetzung inkl. Bodenbelag", "party": "tenant", "source": { "doc": "nt01", "clause": "Ziffer III", "page": 1, "image": "/pages/nt01/p01.png", "note": "Fläche 2008 in renoviertem Zustand übernommen; Instandsetzung durch Mieter auf eigene Kosten" } }
+      ]
+    },
+    {
+      "key": "kaution",
+      "label": "Kaution / Deposit",
+      "value": "30.000 €.",
+      "source": { "doc": "mv", "clause": "§15", "page": 11, "image": "/pages/mv/p11.png" }
+    },
+    {
+      "key": "wertsicherung",
+      "label": "Wertsicherung / Indexation",
+      "value": "VPI Deutschland, Basis 2015=100; Kappung 3 %/Jahr.",
+      "detail": "Indexklausel greift ab 01.08.2022.",
+      "source": { "doc": "nt04", "clause": "§5", "page": 9, "image": "/pages/nt04/p09.png" },
+      "supersedes": "NT02 §4.1: Basis 2010=100 (durch NT04 auf 2015=100 aktualisiert)."
+    },
+    {
+      "key": "baukostenzuschuss",
+      "label": "Baukostenzuschuss / Construction grant",
+      "value": "Laufender Thread über mehrere Nachträge.",
+      "detail": "60.000 € (NT02 §5) → Teilbetrag-Anpassung 22.149,69 €, Verfall 31.08.2019 (NT03 §1) → weiterer Zuschuss (Teilbetrag 27.850,31 €), Frist 31.08.2021 (NT05 §1).",
+      "source": { "doc": "nt05", "clause": "§1", "page": 2, "image": "/pages/nt05/p02.png" }
+    }
+  ],
+  "strikethroughs": [
+    {
+      "doc": "mv",
+      "page": 3,
+      "label": "Aufzug-Betriebskosten gestrichen",
+      "description": "§3.2: 'die Kosten des Betriebs des Personen- und Lastenaufzugs' — handschriftlich durchgestrichen, Paraphe + Datum 12.06.03 / 17.06.03. Der Mieter trägt KEINE Aufzugs-Betriebskosten.",
+      "image": "/pages/mv/p03.png"
+    },
+    {
+      "doc": "mv",
+      "page": 3,
+      "label": "Antennen-/Kabel-Betriebskosten gestrichen",
+      "description": "§3.2: 'die Kosten des Betriebs der Gemeinschaftsantennenanlage / mit einem Breitbandkabelnetz verbundenen Verteilanlage' — handschriftlich durchgestrichen. Nicht umlagefähig auf den Mieter.",
+      "image": "/pages/mv/p03.png"
+    }
+  ],
+  "documents": [
+    { "id": "mv",            "title": "Mietvertrag (base lease)",            "type": "lease",     "date": "2003-09-04", "filenameDate": null,         "pages": 19, "file": "/docs/mv.pdf" },
+    { "id": "nt01",          "title": "Nachtrag Nr. 1",                       "type": "amendment", "date": "2008-12-09", "filenameDate": null,         "pages": 3,  "file": "/docs/nt01.pdf" },
+    { "id": "nt02",          "title": "Nachtrag Nr. 2",                       "type": "amendment", "date": "2016-07-04", "filenameDate": null,         "pages": 11, "file": "/docs/nt02.pdf" },
+    { "id": "nt03",          "title": "Nachtrag Nr. 3",                       "type": "amendment", "date": "2018-02-13", "filenameDate": null,         "pages": 4,  "file": "/docs/nt03.pdf" },
+    { "id": "nt04",          "title": "Nachtrag Nr. 4",                       "type": "amendment", "date": "2019-09-11", "filenameDate": "2019-09-16", "pages": 62, "file": "/docs/nt04.pdf", "note": "62 Seiten — überwiegend Anlagen (Grundrisse, BetrKV-Auszug)." },
+    { "id": "nt05",          "title": "Nachtrag Nr. 5",                       "type": "amendment", "date": "2023-07-31", "filenameDate": "2021-07-31", "pages": 28, "file": "/docs/nt05.pdf", "note": "Dateiname-JAHR falsch (2021); tatsächlich unterzeichnet 31.07.2023. Byte-identisches Duplikat '..._signed' verworfen." },
+    { "id": "anl_gelaender", "title": "Anlage NV5.1 — Umbaugenehmigung Geländer", "type": "anlage", "date": "2020-05-28", "filenameDate": "2020-05-28", "pages": 7, "file": "/docs/anl_gelaender.pdf", "note": "Eigenständige Datei, vertraglich Anlage zu NT05." }
+  ]
+}

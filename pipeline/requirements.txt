@@ -1,0 +1,3 @@
+# Lease Intelligence Engine — offline pipeline
+# System dependency: poppler (pdftoppm, pdfinfo)  ->  brew install poppler
+anthropic>=0.40.0

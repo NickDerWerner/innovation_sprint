@@ -1,0 +1,21 @@
+{
+  "id": "elevator",
+  "from": "Robert Fischer <r.fischer@grueneerde.com>",
+  "fromName": "Robert Fischer (Grüne Erde Wohnstudio GmbH)",
+  "to": "Real Estate Management <rem@momeni.com>",
+  "subject": "Betriebskostenabrechnung – Aufzugskosten Breite Straße 2",
+  "received": "2026-06-22T08:14:00",
+  "propertyHint": "Breite Straße 2, Stuttgart",
+  "tenantHint": "Grüne Erde Wohnstudio GmbH",
+  "issueType": "betriebskosten_operating_cost",
+  "recordId": "grune_erde",
+  "body": "Sehr geehrte Damen und Herren,\n\nin der aktuellen Betriebskostenabrechnung für unsere Fläche in der Breite Straße 2 in Stuttgart sind uns Kosten für den Betrieb des Personenaufzugs in Rechnung gestellt worden.\n\nNach unserem Verständnis tragen wir diese Aufzugs-Betriebskosten nach dem Mietvertrag nicht. Können Sie das bitte prüfen und uns kurz bestätigen?\n\nVielen Dank und beste Grüße\nRobert Fischer\nGrüne Erde Wohnstudio GmbH",
+  "expectedAnswer": {
+    "responsibleParty": "landlord",
+    "summary": "Die Aufzugs-Betriebskosten trägt nicht der Mieter. Im Mietvertrag (§3.2) wurde diese Position bei Unterzeichnung handschriftlich gestrichen; der NT04-Nebenkostenkatalog (gültig ab 01.01.2020) führt sie ebenfalls nicht als umlagefähig.",
+    "citations": [
+      { "doc": "mv", "clause": "§3.2", "page": 3, "image": "/pages/mv/p03.png" },
+      { "doc": "nt04", "clause": "§2.6–2.7", "page": 5, "image": "/pages/nt04/p05.png" }
+    ]
+  }
+}

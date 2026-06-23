@@ -1,0 +1,28 @@
+{
+  "generatedNote": "Resolved records are precomputed offline and hand-verified. The app reads this JSON; it never re-runs extraction at request time.",
+  "records": [
+    {
+      "id": "grune_erde",
+      "tenant": "Grüne Erde Wohnstudio GmbH",
+      "property": "Breite Straße 2, Stuttgart",
+      "file": "records/grune_erde.json"
+    }
+  ],
+  "mockTenants": [
+    { "id": "apotheke",   "tenant": "Apotheke am Markt e.K.",   "property": "Königstraße 12, Stuttgart", "nextDate": "2026-08-15", "kind": "notice" },
+    { "id": "dm",         "tenant": "dm-drogerie markt GmbH",   "property": "Breite Straße 2, Stuttgart", "nextDate": "2026-09-30", "kind": "rent_review" },
+    { "id": "vodafone",   "tenant": "Vodafone GmbH (Shop)",     "property": "Hirschstraße 8, Stuttgart",  "nextDate": "2026-11-20", "kind": "option_deadline" },
+    { "id": "cafe",       "tenant": "Café Florian GmbH",        "property": "Marktplatz 4, Stuttgart",    "nextDate": "2027-03-01", "kind": "notice" },
+    { "id": "engel",      "tenant": "Engel & Völkers Stuttgart","property": "Calwer Straße 1, Stuttgart", "nextDate": "2028-01-10", "kind": "option_deadline" }
+  ],
+  "dataQuirks": [
+    "NT05: filename year is wrong (says 2021) — document was signed 31.07.2023. Use the in-document signature date, not the file/scan date.",
+    "NT05 has a byte-identical duplicate ('230731 …_signed.pdf', same MD5) — de-duplicated.",
+    "Only NT01–NT05 are present; the brief mentioned NT01–NT06 → no NT06 in the folder (missing or miscount).",
+    "The 'Umbaugenehmigung Geländer' is a standalone file but is contractually Anlage NV5.1 to NT05.",
+    "NT04 is 62 pages but mostly appendices (floor plans, BetrKV excerpt) — annex pages are not new clauses.",
+    "Landlord identity changes 4× across the chain (Hallesche → Alte Leipziger → PURetail → IntReal/MOMENI).",
+    "Term end is 30.06.2028 (from NT02), not the base lease's 30.06.2009 — chain resolution is essential.",
+    "Demo-critical: the elevator + antenna operating-cost lines (MV §3.2) are handwritten strikethroughs — plain OCR would read them as valid."
+  ]
+}
