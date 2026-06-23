@@ -1,66 +1,105 @@
 "use client";
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import type { EmailItem } from "@/lib/types";
-import { formatDateTime } from "@/lib/format";
 import AgentTrace from "./AgentTrace";
 
-export default function InboxWorkspace({ emails }: { emails: EmailItem[] }) {
-  const [openId, setOpenId] = useState<string | null>(emails[0]?.id ?? null); // which row is expanded
-  const [selected, setSelected] = useState<EmailItem | null>(null); // which mail the agent runs on
+const taStyle: CSSProperties = {
+  width: "100%",
+  border: "1px solid var(--line)",
+  borderRadius: 8,
+  padding: 12,
+  fontSize: 14,
+  fontFamily: "inherit",
+  lineHeight: 1.6,
+  resize: "vertical",
+};
+
+function replyAddressFrom(text: string): string | undefined {
+  const m = text.match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/);
+  return m?.[0];
+}
+
+export default function InboxWorkspace({ examples }: { examples: EmailItem[] }) {
+  const [emailText, setEmailText] = useState("");
+  const [context, setContext] = useState("");
+  const [submitted, setSubmitted] = useState<{ emailText: string; context: string; key: number } | null>(null);
+
+  const start = () => {
+    if (!emailText.trim()) return;
+    setSubmitted({ emailText, context, key: (submitted?.key ?? 0) + 1 });
+  };
 
   return (
-    <div className="inbox-layout">
+    <div className={submitted ? "inbox-layout" : "inbox-compose-solo"}>
       <div>
-        {emails.map((e) => {
-          const open = openId === e.id;
-          const active = selected?.id === e.id;
-          return (
-            <div className={`inbox-item${open ? " open" : ""}${active ? " active" : ""}`} key={e.id}>
-              <button
-                className="inbox-head"
-                onClick={() => setOpenId(open ? null : e.id)}
-                aria-expanded={open}
-              >
+        <div className="card card-pad">
+          <h2 className="section-title">E-Mail bearbeiten</h2>
+
+          <label className="field-label">Eingegangene E-Mail</label>
+          <textarea
+            value={emailText}
+            onChange={(e) => setEmailText(e.target.value)}
+            rows={12}
+            placeholder="E-Mail-Text hier einfügen…"
+            style={taStyle}
+          />
+
+          <label className="field-label" style={{ marginTop: 14 }}>
+            Zusätzlicher Kontext / Anweisung an die KI <span className="muted">(optional)</span>
+          </label>
+          <textarea
+            value={context}
+            onChange={(e) => setContext(e.target.value)}
+            rows={3}
+            placeholder="z. B. 'Bitte besonders höflich antworten' oder Hintergrundinfos…"
+            style={taStyle}
+          />
+
+          <div style={{ marginTop: 14 }}>
+            <button className="btn" onClick={start} disabled={!emailText.trim()}>
+              KI-Agent starten ▸
+            </button>
+          </div>
+        </div>
+
+        <details className="examples">
+          <summary>Beispiel-E-Mails einfügen</summary>
+          <div className="examples-body">
+            {examples.map((e) => (
+              <div className="example-item" key={e.id}>
                 <div>
-                  <div className="inbox-subject">{e.subject}</div>
-                  <div className="inbox-meta">
-                    {e.fromName} · {e.propertyHint} · {formatDateTime(e.received)}
-                  </div>
+                  <div className="example-subject">{e.subject}</div>
+                  <div className="small muted">{e.fromName}</div>
                 </div>
-                <span className="inbox-chevron" aria-hidden>
-                  {open ? "▲" : "▼"}
-                </span>
-              </button>
-              {open && (
-                <div className="inbox-panel">
-                  <div className="email-body">{e.body}</div>
-                  <div style={{ marginTop: 12 }}>
-                    <button className="btn" onClick={() => setSelected(e)}>
-                      Mit KI bearbeiten →
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
+                <button
+                  className="btn ghost"
+                  onClick={() => {
+                    setEmailText(e.body);
+                    setContext("");
+                  }}
+                >
+                  Einfügen
+                </button>
+              </div>
+            ))}
+          </div>
+        </details>
       </div>
 
-      <aside className="inbox-agent-col">
-        {selected ? (
+      {submitted && (
+        <aside className="inbox-agent-col">
           <div className="card card-pad">
-            <h2 className="section-title">KI-Agent — {selected.tenantHint}</h2>
-            <AgentTrace key={selected.id} email={selected} autoStart />
+            <h2 className="section-title">KI-Agent</h2>
+            <AgentTrace
+              key={submitted.key}
+              payload={{ emailText: submitted.emailText, context: submitted.context || undefined }}
+              autoStart
+              replyTo={replyAddressFrom(submitted.emailText)}
+            />
           </div>
-        ) : (
-          <div className="card card-pad agent-empty">
-            <p className="muted" style={{ maxWidth: 280 }}>
-              Wählen Sie links eine E-Mail und klicken Sie <strong>„Mit KI bearbeiten"</strong> — der
-              Agent startet dann hier automatisch.
-            </p>
-          </div>
-        )}
-      </aside>
+        </aside>
+      )}
     </div>
   );
 }

@@ -1,31 +1,45 @@
 "use client";
-import { useState, useEffect } from "react";
-import type { EmailItem, Source } from "@/lib/types";
+import { useState, useEffect, useRef } from "react";
+import type { Source } from "@/lib/types";
 import CitationChip from "./CitationChip";
 import { PartyBadge } from "./StatusBadge";
 
 type Step = { phase: string; title: string; detail?: string; tool?: string };
 type Answer = { responsibleParty: string; summary: string; citations: Source[] };
 
-function replyAddress(from: string): string {
-  const m = from.match(/<([^>]+)>/);
-  return m ? m[1] : from;
-}
-
-export default function AgentTrace({ email, autoStart = false }: { email: EmailItem; autoStart?: boolean }) {
+export default function AgentTrace({
+  payload,
+  autoStart = false,
+  replyTo,
+  subjectHint,
+}: {
+  payload: Record<string, unknown>;
+  autoStart?: boolean;
+  replyTo?: string;
+  subjectHint?: string;
+}) {
   const [steps, setSteps] = useState<Step[]>([]);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [draft, setDraft] = useState("");
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(false);
-  const [mode, setMode] = useState<string>("");
+  const startedRef = useRef(false);
+  const traceRef = useRef<HTMLDivElement>(null);
 
-  // Auto-run on mount when requested (component is keyed by email id in the
-  // inbox workspace, so selecting a new email remounts and re-runs).
+  // Auto-run once on mount; guard against React StrictMode's double-invoke in dev.
   useEffect(() => {
-    if (autoStart) run();
+    if (autoStart && !startedRef.current) {
+      startedRef.current = true;
+      run();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Keep the latest step in view as the agent progresses.
+  useEffect(() => {
+    const el = traceRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [steps, running]);
 
   async function run() {
     setSteps([]);
@@ -37,7 +51,7 @@ export default function AgentTrace({ email, autoStart = false }: { email: EmailI
       const res = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ emailId: email.id }),
+        body: JSON.stringify(payload),
       });
       const reader = res.body!.getReader();
       const decoder = new TextDecoder();
@@ -51,8 +65,7 @@ export default function AgentTrace({ email, autoStart = false }: { email: EmailI
         for (const l of lines) {
           if (!l.trim()) continue;
           const ev = JSON.parse(l);
-          if (ev.type === "meta") setMode(ev.mode);
-          else if (ev.type === "step") setSteps((s) => [...s, ev]);
+          if (ev.type === "step") setSteps((s) => [...s, ev]);
           else if (ev.type === "answer") setAnswer(ev);
           else if (ev.type === "draft") setDraft(ev.text);
           else if (ev.type === "done") setDone(true);
@@ -64,37 +77,35 @@ export default function AgentTrace({ email, autoStart = false }: { email: EmailI
   }
 
   const mailto =
-    `mailto:${replyAddress(email.from)}` +
-    `?subject=${encodeURIComponent("AW: " + email.subject)}` +
+    `mailto:${replyTo ?? ""}` +
+    `?subject=${encodeURIComponent("AW: " + (subjectHint ?? "Ihre Anfrage"))}` +
     `&body=${encodeURIComponent(draft)}`;
 
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-        <button className="btn" onClick={run} disabled={running}>
-          {running ? <><span className="spin" /> Agent läuft…</> : steps.length ? "Erneut ausführen" : "KI-Agent starten ▸"}
-        </button>
-        {mode && (
-          <span className="badge neutral">{mode === "live" ? "Live (Claude tool-use)" : "Demo-Ablauf"}</span>
-        )}
-      </div>
-
-      <div className="trace">
-        {steps.map((s, i) => (
-          <div key={i} className={`step ${s.phase === "tool" ? "tool" : ""}`}>
-            <div className="num">{i + 1}</div>
-            <div className="step-body">
-              <div className="step-title">
-                {s.title} {s.tool && <span className="tool-pill">{s.tool}()</span>}
+      <div className={`trace trace-scroll${done ? " compact" : ""}`} ref={traceRef}>
+        {steps.map((s, i) => {
+          const current = running && !done && i === steps.length - 1;
+          return (
+            <div
+              key={i}
+              className={`step ${s.phase === "tool" ? "tool" : ""}${current ? " active" : ""}`}
+            >
+              <div className="num">{current ? <span className="spin" /> : i + 1}</div>
+              <div className="step-body">
+                <div className="step-title">
+                  {s.title} {s.tool && <span className="tool-pill">{s.tool}()</span>}
+                  {current && <span className="step-now">läuft…</span>}
+                </div>
+                {s.detail && <div className="step-detail">{s.detail}</div>}
               </div>
-              {s.detail && <div className="step-detail">{s.detail}</div>}
             </div>
-          </div>
-        ))}
-        {running && !done && (
+          );
+        })}
+        {running && steps.length === 0 && (
           <div className="step pending">
             <div className="num"><span className="spin" /></div>
-            <div className="step-body"><div className="step-detail">…</div></div>
+            <div className="step-body"><div className="step-detail">Analysiere…</div></div>
           </div>
         )}
       </div>
@@ -105,12 +116,14 @@ export default function AgentTrace({ email, autoStart = false }: { email: EmailI
             ✓ Zuständig: <PartyBadge party={answer.responsibleParty} />
           </div>
           <p style={{ margin: "8px 0 0" }}>{answer.summary}</p>
-          <div className="chips" style={{ marginTop: 10 }}>
-            <span className="small muted" style={{ alignSelf: "center" }}>Belege:</span>
-            {answer.citations.map((c, i) => (
-              <CitationChip key={i} source={c} />
-            ))}
-          </div>
+          {answer.citations?.length > 0 && (
+            <div className="chips" style={{ marginTop: 10 }}>
+              <span className="small muted" style={{ alignSelf: "center" }}>Belege:</span>
+              {answer.citations.map((c, i) => (
+                <CitationChip key={i} source={c} />
+              ))}
+            </div>
+          )}
         </div>
       )}
 

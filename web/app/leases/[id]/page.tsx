@@ -37,12 +37,7 @@ export default function DossierPage({ params }: { params: { id: string } }) {
                   {rec.tenant.name}
                   {rec.tenant.rep ? ` · ${rec.tenant.rep}` : ""}
                 </dd>
-                {rec.tenant.guarantor && (
-                  <>
-                    <dt>Bürge</dt>
-                    <dd>{rec.tenant.guarantor}</dd>
-                  </>
-                )}
+                
                 <dt>Vermieter</dt>
                 <dd>
                   {rec.landlord.current} <CitationChip source={rec.landlord.source} />

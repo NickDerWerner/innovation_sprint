@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/", label: "Assets", ic: "▦" },
-  { href: "/email", label: "Posteingang", ic: "✉" },
+  { href: "/email", label: "E-Mail KI", ic: "✉" },
 ];
 
 export default function Nav() {

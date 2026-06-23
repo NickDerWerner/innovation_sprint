@@ -10,6 +10,9 @@ function line(obj: any) {
   return enc.encode(JSON.stringify(obj) + "\n");
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// Pause between streamed steps so they appear one-by-one (the model often emits
+// several tool calls in a single turn, which would otherwise flush together).
+const STEP_DELAY = 650;
 
 // ---- tools (server-side implementations) -------------------------------
 function toolLookup(record: any) {
@@ -53,8 +56,22 @@ const TOOLS = [
         responsibleParty: { type: "string", enum: ["tenant", "landlord"] },
         summary: { type: "string" },
         body: { type: "string", description: "Höflicher, fertiger Antwort-E-Mail-Text auf Deutsch in REINEM Text — kein Markdown (keine *, **, #, keine Markdown-Listen/Tabellen). Absätze mit einfachen Zeilenumbrüchen." },
+        citations: {
+          type: "array",
+          description: "Die verwendeten Belegstellen. Kopiere doc, clause, page und image EXAKT aus den source-Feldern der Tool-Ergebnisse, damit die Quelle klickbar ist.",
+          items: {
+            type: "object",
+            properties: {
+              doc: { type: "string" },
+              clause: { type: "string" },
+              page: { type: "number" },
+              image: { type: "string" },
+            },
+            required: ["doc", "clause"],
+          },
+        },
       },
-      required: ["responsibleParty", "summary", "body"],
+      required: ["responsibleParty", "summary", "body", "citations"],
     },
   },
 ];
@@ -68,19 +85,22 @@ const STEP_LABEL: Record<string, string> = {
 async function runReal(send: (o: any) => void, email: any, record: any) {
   const client = getClient();
   const system = `Du bist ein agentischer Assistent für einen Real Estate Manager. Eine Mieter-E-Mail ist eingegangen.
-Vorgehen: (1) Objekt, Mieter und Anliegen erkennen. (2) Mit lookup_resolved_record den geprüften Datensatz laden (recordId: "${email.recordId}"). (3) Mit find_responsibility die zuständige Partei und die Belegstelle(n) ermitteln; unterscheide Betriebskosten vs. Reparatur. (4) Mit draft_reply die finale Antwort + Antwort-E-Mail erstellen.
-Stütze dich ausschließlich auf den Datensatz und nenne Belegstellen. Sprache: Deutsch.
+Vorgehen: (1) Objekt, Mieter und Anliegen erkennen. (2) Mit lookup_resolved_record den geprüften Datensatz laden (recordId: "${email.recordId}"). (3) Mit find_responsibility die zuständige Partei und die Belegstelle(n) ermitteln; unterscheide Betriebskosten vs. Reparatur. (4) Mit draft_reply die finale Antwort + Antwort-E-Mail erstellen; gib dort die verwendeten Belegstellen in "citations" an (doc/clause/page/image exakt aus den source-Feldern der Tool-Ergebnisse kopieren).
+Stütze dich ausschließlich auf den Datensatz und nenne Belegstellen. Falls eine zusätzliche Anweisung des Bearbeiters vorliegt, berücksichtige sie. Sprache: Deutsch.
 
 WICHTIG zur Formatierung: Verwende in ALLEN Texten (Überlegungen, summary, E-Mail-Text) reinen Fließtext OHNE Markdown — keine Sternchen (* oder **), keine Rauten (#), keine Markdown-Listen oder Tabellen. Der E-Mail-Entwurf (draft_reply.body) ist ein fertiger Brieftext in reinem Text; Aufzählungen höchstens mit "1." / "2." oder "- " am Zeilenanfang, ohne Fettmarkierung.`;
 
   const messages: any[] = [
     {
       role: "user",
-      content: `Eingehende E-Mail:\nVon: ${email.fromName}\nBetreff: ${email.subject}\n\n${email.body}`,
+      content:
+        `Eingehende E-Mail:\nVon: ${email.fromName}\nBetreff: ${email.subject}\n\n${email.body}` +
+        (email.context ? `\n\n---\nZusätzliche Anweisung/Kontext des Bearbeiters:\n${email.context}` : ""),
     },
   ];
 
   send({ type: "step", phase: "read", title: "E-Mail gelesen", detail: `${email.subject} — von ${email.fromName}` });
+  await sleep(STEP_DELAY);
 
   for (let i = 0; i < 6; i++) {
     const resp = await client.messages.create({ model: MODEL, max_tokens: 1500, system, tools: TOOLS as any, messages });
@@ -90,6 +110,7 @@ WICHTIG zur Formatierung: Verwende in ALLEN Texten (Überlegungen, summary, E-Ma
     for (const b of resp.content) {
       if (b.type === "text" && b.text.trim()) {
         send({ type: "step", phase: "think", title: "Überlegung", detail: b.text.trim() });
+        await sleep(STEP_DELAY);
       }
     }
     if (toolUses.length === 0) break;
@@ -102,6 +123,7 @@ WICHTIG zur Formatierung: Verwende in ALLEN Texten (Überlegungen, summary, E-Ma
           ? "Finale Antwort + belegbarer E-Mail-Entwurf erstellt"
           : JSON.stringify(tu.input);
       send({ type: "step", phase: "tool", tool: tu.name, title: STEP_LABEL[tu.name] ?? tu.name, detail: stepDetail });
+      await sleep(STEP_DELAY);
       let result: any = {};
       if (tu.name === "lookup_resolved_record") result = toolLookup(record);
       else if (tu.name === "find_responsibility") result = toolFindResponsibility(record, tu.input?.topic ?? "");
@@ -110,8 +132,11 @@ WICHTIG zur Formatierung: Verwende in ALLEN Texten (Überlegungen, summary, E-Ma
           type: "answer",
           responsibleParty: tu.input.responsibleParty,
           summary: tu.input.summary,
-          citations: email.expectedAnswer.citations,
+          // Model-supplied citations (works for pasted emails); fall back to a
+          // stored example's curated citations if the model omitted them.
+          citations: tu.input.citations?.length ? tu.input.citations : email.expectedAnswer?.citations ?? [],
         });
+        await sleep(STEP_DELAY);
         send({ type: "draft", text: tu.input.body });
         result = { ok: true };
         done = true;
@@ -126,6 +151,18 @@ WICHTIG zur Formatierung: Verwende in ALLEN Texten (Überlegungen, summary, E-Ma
 
 async function runScripted(send: (o: any) => void, email: any, record: any) {
   const ans = email.expectedAnswer;
+  // Free-form pasted mail without a curated answer: we can't script it.
+  if (!ans) {
+    send({ type: "step", phase: "read", title: "E-Mail gelesen", detail: email.subject });
+    send({
+      type: "step",
+      phase: "error",
+      title: "Kein Live-Agent verfügbar",
+      detail: "Für eingefügte E-Mails wird ein ANTHROPIC_API_KEY benötigt (Live-Modus).",
+    });
+    send({ type: "done" });
+    return;
+  }
   await sleep(350);
   send({ type: "step", phase: "read", title: "E-Mail gelesen", detail: `${email.subject} — von ${email.fromName}` });
   await sleep(600);
@@ -144,9 +181,27 @@ async function runScripted(send: (o: any) => void, email: any, record: any) {
 }
 
 export async function POST(req: NextRequest) {
-  const { emailId } = (await req.json()) as { emailId: string };
-  const email = getEmail(emailId);
-  const record = getRecord(email.recordId);
+  const { emailId, emailText, context } = (await req.json()) as {
+    emailId?: string;
+    emailText?: string;
+    context?: string;
+  };
+
+  // Either a stored example (emailId) or a free-form pasted email (emailText).
+  // The engine only has the one real record, so pasted mails default to it.
+  const email: any = emailId
+    ? getEmail(emailId)
+    : {
+        id: "freeform",
+        fromName: "Eingefügte E-Mail",
+        subject: "Eingefügte Mieteranfrage",
+        body: emailText ?? "",
+        propertyHint: "Breite Straße 2, Stuttgart",
+        tenantHint: "Grüne Erde Wohnstudio GmbH",
+        recordId: "grune_erde",
+      };
+  if (context) email.context = context;
+  const record = getRecord(email.recordId ?? "grune_erde");
 
   const stream = new ReadableStream({
     async start(controller) {
